@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activities | Environmental Conservation Club</title>
+  <meta name="description" content="Join our tree planting, cleanup drives, workshops, and wildlife protection initiatives.">
+ 
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+ 
+  <style>
+    /* ===== VARIABLES & RESET ===== */
+    :root {
+      --primary: #2e7d32;
+      --primary-dark: #1b5e20;
+      --primary-light: #a5d6a7;
+      --accent: #4caf50;
+      --bg-light: #f1f8e9;
+      --white: #ffffff;
+      --text-dark: #1b3a1b;
+      --text-gray: #555;
+      --shadow: 0 10px 30px rgba(0,0,0,0.08);
+      --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+   
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* ===== SCROLL PROGRESS ===== */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%; z-index: 1000; transition: width 0.1s;
+    }
+
+    /* ===== HEADER ===== */
+    .site-header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 1rem 0;
+      position: sticky; top: 0; z-index: 999;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+      transition: var(--transition);
+    }
+
+    .header-container {
+      max-width: 1200px; margin: 0 auto; padding: 0 1.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem; font-weight: 700; color: var(--primary-dark);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+   
+    .logo span { color: var(--primary); }
+    .logo-icon { font-size: 1.8rem; }
+
+    .main-nav ul { display: flex; gap: 0.5rem; }
+   
+    .main-nav a {
+      padding: 0.6rem 1.2rem; border-radius: 8px;
+      font-weight: 500; color: var(--text-dark);
+      transition: var(--transition);
+    }
+
+    .main-nav a:hover, .main-nav a.active {
+      background: var(--primary); color: white;
+      transform: translateY(-2px);
+    }
+
+    /* Mobile Menu */
+    .menu-toggle { display: none; cursor: pointer; flex-direction: column; gap: 5px; }
+    .menu-toggle span { width: 25px; height: 3px; background: var(--primary); border-radius: 2px; }
+
+    /* ===== HERO SECTION ===== */
+    .hero {
+      background: linear-gradient(rgba(27, 94, 32, 0.85), rgba(46, 125, 50, 0.7)),
+                  url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover fixed;
+      min-height: 50vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; color: white;
+      padding: 6rem 1rem;
+      position: relative;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      animation: fadeInUp 1s ease;
+    }
+
+    .hero h1 {
+      font-size: 3.5rem; margin-bottom: 1rem;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .hero p {
+      font-size: 1.3rem; opacity: 0.9; font-weight: 300;
+      max-width: 600px; margin: 0 auto;
+    }
+
+    /* ===== ACTIVITIES GRID ===== */
+    .activities-section {
+      padding: 5rem 1.5rem;
+      flex-grow: 1;
+    }
+
+    .container {
+      max-width: 1200px; margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center; margin-bottom: 4rem;
+    }
+   
+    .section-header h2 {
+      font-size: 2.5rem; color: var(--primary-dark);
+      margin-bottom: 1rem; position: relative; display: inline-block;
+    }
+   
+    .section-header h2::after {
+      content: ''; position: absolute; bottom: -10px; left: 50%;
+      transform: translateX(-50%); width: 60px; height: 4px;
+      background: var(--accent); border-radius: 2px;
+    }
+
+    .activities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2.5rem;
+    }
+
+    /* Activity Card Styling */
+    .activity-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .activity-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .activity-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    }
+
+    .card-image-wrapper {
+      position: relative;
+      height: 220px;
+      overflow: hidden;
+    }
+
+    .card-image-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .activity-card:hover .card-image-wrapper img {
+      transform: scale(1.1);
+    }
+
+    /* Date Badge */
+    .date-badge {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--primary-dark);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.2;
+    }
+
+    .date-badge span:first-child {
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+
+    .card-content {
+      padding: 2rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-content h3 {
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+      margin-bottom: 1rem;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+    }
+
+    .card-content p {
+      color: var(--text-gray);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+      flex-grow: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #eee;
+      padding-top: 1.5rem;
+      margin-top: auto;
+    }
+
+    .participants {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-gray);
+    }
+
+    .avatars {
+      display: flex;
+    }
+
+    .avatars img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid white;
+      margin-left: -10px;
+      object-fit: cover;
+    }
+   
+    .avatars img:first-child { margin-left: 0; }
+
+    .btn-join {
+      background: var(--primary);
+      color: white;
+      padding: 0.6rem 1.5rem;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-join:hover {
+      background: var(--primary-dark);
+      transform: scale(1.05);
+    }
+
+    /* ===== CTA SECTION ===== */
+    .cta-section {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: white;
+      text-align: center;
+      padding: 5rem 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+      animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .cta-content {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .cta-content h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: white;
+    }
+
+    .cta-content p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    .btn-large {
+      background: white;
+      color: var(--primary-dark);
+      padding: 1rem 3rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transition: var(--transition);
+      display: inline-block;
+    }
+
+    .btn-large:hover {
+      background: var(--accent);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    /* ===== FOOTER ===== */
+    .site-footer {
+      background: #0d3d14;
+      color: #a5d6a7;
+      text-align: center;
+      padding: 2rem;
+      border-top: 3px solid var(--accent);
+      margin-top: auto;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2.5rem; }
+     
+      .menu-toggle { display: flex; }
+      .main-nav {
+        position: fixed; top: 70px; left: -100%;
+        width: 100%; height: calc(100vh - 70px);
+        background: white; transition: 0.3s;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .main-nav.active { left: 0; }
+      .main-nav ul { flex-direction: column; text-align: center; }
+     
+      .activities-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll Progress -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-container">
+      <div class="logo">
+        <span class="logo-icon">🌿</span>
+        Environment<span>.</span>Conservation
+      </div>
+     
+      <div class="menu-toggle" id="menuToggle">
+        <span></span><span></span><span></span>
+      </div>
+     
+      <nav class="main-nav" id="mainNav">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="activities.html" class="active">Activities</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Take Action Today</h1>
+      <p>Join our hands-on projects and community efforts to protect and restore our natural world.</p>
+    </div>
+  </section>
+
+  <!-- ACTIVITIES GRID -->
+  <section class="activities-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Our Core Activities</h2>
+        <p>From planting trees to protecting wildlife, here is how we make a difference.</p>
+      </div>
+
+      <div class="activities-grid">
+       
+        <!-- Activity 1: Tree Planting -->
+        <div class="activity-card scroll-animate">
+          <div class="card-image-wrapper">
+            <!-- High quality tree planting image -->
+            <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Tree Planting">
+            <div class="date-badge">
+              <span>15</span> MAR
+            </div>
+          </div>
+          <div class="card-content">
+            <h3>Community Tree Planting</h3>
+            <p>We organize massive tree planting drives in schools, markets, and degraded areas to restore green cover and combat climate change.</p>
+            <div class="card-footer">
+              <div class="participants">
+                <div class="avatars">
+                  <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User">
+                  <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User">
+                  <img src="https://randomuser.me/api/portraits/men/85.jpg" alt="User">
+                </div>
+                <span>+42 joined</span>
+              </div>
+              <button class="btn-join">Join Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity 2: Cleanup -->
+        <div class="activity-card scroll-animate">
+          <div class="card-image-wrapper">
+            <!-- High quality beach cleanup image -->
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKiYfisemoMPJ1QVBUBdzPJ1Lu63OR6fogkg&s" alt="Beach Cleanup">
+            <div class="date-badge">
+              <span>22</span> MAR
+            </div>
+          </div>
+          <div class="card-content">
+            <h3>River & Beach Cleanup</h3>
+            <p>Regular cleanup campaigns to remove plastic waste from our waterways, protecting marine life and ensuring clean water for all.</p>
+            <div class="card-footer">
+              <div class="participants">
+                <div class="avatars">
+                  <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User">
+                  <img src="https://randomuser.me/api/portraits/men/22.jpg" alt="User">
+                </div>
+                <span>+28 joined</span>
+              </div>
+              <button class="btn-join">Join Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity 3: Workshops -->
+        <div class="activity-card scroll-animate">
+          <div class="card-image-wrapper">
+            <!-- High quality workshop/education image -->
+            <img src="https://images.unsplash.com/photo-1544531586-fde5298cdd40?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Workshop">
+            <div class="date-badge">
+              <span>05</span> APR
+            </div>
+          </div>
+          <div class="card-content">
+            <h3>Eco-Workshops</h3>
+            <p>Educational sessions on recycling, composting, and sustainable living. Learn practical skills to reduce your carbon footprint.</p>
+            <div class="card-footer">
+              <div class="participants">
+                <div class="avatars">
+                  <img src="https://randomuser.me/api/portraits/women/12.jpg" alt="User">
+                  <img src="https://randomuser.me/api/portraits/men/55.jpg" alt="User">
+                  <img src="https://randomuser.me/api/portraits/women/33.jpg" alt="User">
+                  <img src="https://randomuser.me/api/portraits/men/11.jpg" alt="User">
+                </div>
+                <span>+65 joined</span>
+              </div>
+              <button class="btn-join">Register</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity 4: Wildlife -->
+        <div class="activity-card scroll-animate">
+          <div class="card-image-wrapper">
+            <!-- High quality wildlife/nature image -->
+            <img src="https://images.unsplash.com/photo-1474511320723-9a56873867b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Wildlife Protection">
+            <div class="date-badge">
+              <span>12</span> APR
+            </div>
+          </div>
+          <div class="card-content">
+            <h3>Wildlife Protection</h3>
+            <p>Collaborating with local authorities to monitor habitats, protect endangered species, and promote biodiversity conservation.</p>
+            <div class="card-footer">
+              <div class="participants">
+                <div class="avatars">
+                  <img src="https://randomuser.me/api/portraits/men/90.jpg" alt="User">
+                  <img src="https://randomuser.me/api/portraits/women/28.jpg" alt="User">
+                </div>
+                <span>+15 joined</span>
+              </div>
+              <button class="btn-join">Volunteer</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA SECTION -->
+  <section class="cta-section">
+    <div class="cta-content">
+      <h2>Don't See an Activity You Like?</h2>
+      <p>We are always open to new ideas! If you have a project idea or want to lead a team, let us know.</p>
+      <a href="contact.html" class="btn-large">Propose an Idea</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <p>🍃 &copy; <span id="year"></span> Environment Conservation Club | All Rights Reserved 🍃</p>
+    </div>
+  </footer>
+
+  <script>
+    // ===== DYNAMIC YEAR =====
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ===== SCROLL PROGRESS =====
+    const scrollProgress = document.getElementById('scrollProgress');
+    window.addEventListener('scroll', () => {
+      const scrollTop = document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (scrollTop / scrollHeight) * 100;
+      scrollProgress.style.width = scrolled + '%';
+    });
+
+    // ===== MOBILE MENU =====
+    const menuToggle = document.getElementById('menuToggle');
+    const mainNav = document.getElementById('mainNav');
+   
+    menuToggle.addEventListener('click', () => {
+      mainNav.classList.toggle('active');
+    });
+
+    document.querySelectorAll('.main-nav a').forEach(link => {
+      link.addEventListener('click', () => {
+        mainNav.classList.remove('active');
+      });
+    });
+
+    // ===== SCROLL ANIMATIONS =====
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: "0px 0px -50px 0px"
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.scroll-animate').forEach(el => {
+      observer.observe(el);
+    });
+
+    // ===== BUTTON INTERACTION =====
+    document.querySelectorAll('.btn-join').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const originalText = this.textContent;
+        this.textContent = "Joined! ✓";
+        this.style.background = "#1b5e20";
+        setTimeout(() => {
+          this.textContent = originalText;
+          this.style.background = "";
+        }, 2000);
+      });
+    });
+  </script>
+
+</body>
+</html>
